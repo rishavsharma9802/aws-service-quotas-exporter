@@ -1,21 +1,17 @@
-// Package servicequotas implements logic for retrieving quotas for specific
-// AWS services
+// Package servicequotas implements logic for retrieving quotas for specific AWS services
 package servicequotas
 
 import (
 	"errors"
 	"fmt"
+	"log"
 
 	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/client"
 	"github.com/aws/aws-sdk-go/aws/endpoints"
 	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/autoscaling"
 	"github.com/aws/aws-sdk-go/service/ec2"
 	"github.com/aws/aws-sdk-go/service/lambda"
 	awsservicequotas "github.com/aws/aws-sdk-go/service/servicequotas"
-	"github.com/aws/aws-sdk-go/service/servicequotas/servicequotasiface"
-	logging "github.com/sirupsen/logrus"
 )
 
 // Errors returned from this package
@@ -26,21 +22,20 @@ var (
 	ErrFailedToConvertCidr = errors.New("failed to convert CIDR block from string to int")
 )
 
+// List of AWS services we fetch quotas for
 func allServices() []string {
-	return []string{"ec2", "vpc"}
+	return []string{"ec2", "vpc", "network-firewall", "elasticloadbalancing", "kinesis", "rds"}
 }
 
 // UsageCheck is an interface for retrieving service quota usage
 type UsageCheck interface {
-	// Usage returns slice of QuotaUsage or an error
-	Usage() ([]QuotaUsage, error)
+	Usage() ([]QuotaUsage, error) // Returns quota usage or an error
 }
 
-func newUsageChecks(c client.ConfigProvider, cfgs ...*aws.Config) (map[string]UsageCheck, []UsageCheck) {
-	// all clients that will be used by the usage checks
-	ec2Client := ec2.New(c, cfgs...)
-	autoscalingClient := autoscaling.New(c, cfgs...)
-	lambdaClient := lambda.New(c, cfgs...)
+func newUsageChecks(sess *session.Session, region string) (map[string]UsageCheck, []UsageCheck) {
+	ec2Client := ec2.New(sess)
+	lambdaClient := lambda.New(sess)
+	// iamCheck := NewIAMUsageCheck(sess)
 
 	serviceQuotasUsageChecks := map[string]UsageCheck{
 		"L-0EA8095F": &RulesPerSecurityGroupUsageCheck{ec2Client},
@@ -52,8 +47,14 @@ func newUsageChecks(c client.ConfigProvider, cfgs ...*aws.Config) (map[string]Us
 
 	otherUsageChecks := []UsageCheck{
 		&AvailableIpsPerSubnetUsageCheck{ec2Client},
-		&ASGUsageCheck{autoscalingClient},
 		&LambdaConcurrentExecutionsLimitCheck{lambdaClient},
+		NewFirewallUsageCheck(sess, region),
+		NewNlbUsageCheck(sess, region),
+		NewKinesisShardsUsageCheck(sess, region),
+		NewRDSUsageCheck(sess, region),
+		NewElasticIPUsageCheck(sess, region),
+		NewVPCPeeringUsageCheck(sess, region),
+		NewNATUsageCheck(sess, region),
 	}
 
 	return serviceQuotasUsageChecks, otherUsageChecks
@@ -61,29 +62,15 @@ func newUsageChecks(c client.ConfigProvider, cfgs ...*aws.Config) (map[string]Us
 
 // QuotaUsage represents service quota usage
 type QuotaUsage struct {
-	// Name is the name of the quota (eg. spot_instance_requests)
-	// or the name given to the piece of exported availibility
-	// information (eg. available_IPs_per_subnet)
-	Name string
-	// ResourceName is the name of the resource in case the quota
-	// is for multiple resources. As an example for "rules per
-	// security group" the ResourceName will be the ARN of the
-	// security group.
-	ResourceName *string
-	// Description is the name of the service quota (eg. "Inbound
-	// or outbound rules per security group")
-	Description string
-	// Usage is the current service quota usage
-	Usage float64
-	// Quota is the current quota
-	Quota float64
-
-	// Tags are the metadata associated with the resource in form of key, value pairs
-	Tags map[string]string
+	Name         string            // Quota name
+	ResourceName *string           // Resource identifier
+	Description  string            // Description of the quota
+	Usage        float64           // Current usage
+	Quota        float64           // Maximum allowed quota
+	Tags         map[string]string // Metadata key-value pairs
 }
 
-// Identifier for the service quota. Either the resource name in case
-// the quota is for multiple resources or the name of the quota
+// Identifier returns a unique identifier for quota usage
 func (q QuotaUsage) Identifier() string {
 	if q.ResourceName != nil {
 		return *q.ResourceName
@@ -92,34 +79,35 @@ func (q QuotaUsage) Identifier() string {
 }
 
 // ServiceQuotas is an implementation for retrieving service quotas
-// and their limits
 type ServiceQuotas struct {
 	session                  *session.Session
 	region                   string
 	isAwsChina               bool
-	quotasService            servicequotasiface.ServiceQuotasAPI
+	quotasService            *awsservicequotas.ServiceQuotas
 	serviceQuotasUsageChecks map[string]UsageCheck
 	otherUsageChecks         []UsageCheck
 }
 
-// QuotasInterface is an interface for retrieving AWS service
-// quotas and usage
+// QuotasInterface defines methods to fetch AWS service quotas and usage
 type QuotasInterface interface {
 	QuotasAndUsage() ([]QuotaUsage, error)
 }
 
-// NewServiceQuotas creates a ServiceQuotas for `region` and `profile`
-// or returns an error. Note that the ServiceQuotas will only return
-// usage and quotas for the service quotas with implemented usage checks
+// NewServiceQuotas initializes a ServiceQuotas instance for a given region/profile
 func NewServiceQuotas(region, profile string) (QuotasInterface, error) {
 	validRegion, isChina := isValidRegion(region)
 	if !validRegion {
 		return nil, fmt.Errorf("%w: failed to create ServiceQuotas", ErrInvalidRegion)
 	}
 
-	opts := session.Options{}
+	log.Printf("Creating AWS session for region: %s", region) // Debug log
+
+	opts := session.Options{
+		SharedConfigState: session.SharedConfigEnable,
+		Config:            aws.Config{Region: aws.String(region)}, // Explicitly set region
+	}
 	if profile != "" {
-		opts = session.Options{Profile: profile}
+		opts.Profile = profile
 	}
 
 	awsSession, err := session.NewSessionWithOptions(opts)
@@ -127,24 +115,28 @@ func NewServiceQuotas(region, profile string) (QuotasInterface, error) {
 		return nil, err
 	}
 
+	log.Printf("AWS session initialized with region: %s", *awsSession.Config.Region) // Debug log
+
 	quotasService := awsservicequotas.New(awsSession, aws.NewConfig().WithRegion(region))
-	serviceQuotasChecks, otherChecks := newUsageChecks(awsSession, aws.NewConfig().WithRegion(region))
+	log.Printf("ServiceQuotas client initialized for region: %s", region) // Debug log
+
+	serviceQuotasChecks, otherChecks := newUsageChecks(awsSession, region)
 
 	if isChina {
-		logging.Warn("AWS china currently doesn't support service quotas, disabling...")
+		log.Println("AWS China currently doesn't support service quotas, disabling...")
 	}
 
-	quotas := &ServiceQuotas{
+	return &ServiceQuotas{
 		session:                  awsSession,
 		region:                   region,
 		quotasService:            quotasService,
 		serviceQuotasUsageChecks: serviceQuotasChecks,
 		isAwsChina:               isChina,
 		otherUsageChecks:         otherChecks,
-	}
-	return quotas, nil
+	}, nil
 }
 
+// Checks if the provided AWS region is valid
 func isValidRegion(region string) (bool, bool) {
 	for _, partition := range endpoints.DefaultPartitions() {
 		_, ok := partition.Regions()[region]
@@ -155,8 +147,9 @@ func isValidRegion(region string) (bool, bool) {
 	return false, false
 }
 
+// Fetches service quotas and usage for a given AWS service
 func (s *ServiceQuotas) quotasForService(service string) ([]QuotaUsage, error) {
-	serviceQuotaUsages := []QuotaUsage{}
+	var serviceQuotaUsages []QuotaUsage
 	var usageErr error
 
 	params := &awsservicequotas.ListServiceQuotasInput{ServiceCode: aws.String(service)}
@@ -168,8 +161,7 @@ func (s *ServiceQuotas) quotasForService(service string) ([]QuotaUsage, error) {
 						quotaUsages, err := check.Usage()
 						if err != nil {
 							usageErr = err
-							// stop paging when an error is encountered
-							return true
+							return false // Stop paging on error
 						}
 
 						for _, quotaUsage := range quotaUsages {
@@ -193,9 +185,9 @@ func (s *ServiceQuotas) quotasForService(service string) ([]QuotaUsage, error) {
 	return serviceQuotaUsages, nil
 }
 
-// QuotasAndUsage returns a slice of `QuotaUsage` or an error
+// QuotasAndUsage returns all service quota usage data
 func (s *ServiceQuotas) QuotasAndUsage() ([]QuotaUsage, error) {
-	allQuotaUsages := []QuotaUsage{}
+	var allQuotaUsages []QuotaUsage
 
 	if !s.isAwsChina {
 		for _, service := range allServices() {
@@ -203,10 +195,7 @@ func (s *ServiceQuotas) QuotasAndUsage() ([]QuotaUsage, error) {
 			if err != nil {
 				return nil, err
 			}
-
-			for _, quota := range serviceQuotas {
-				allQuotaUsages = append(allQuotaUsages, quota)
-			}
+			allQuotaUsages = append(allQuotaUsages, serviceQuotas...)
 		}
 	}
 
@@ -215,10 +204,7 @@ func (s *ServiceQuotas) QuotasAndUsage() ([]QuotaUsage, error) {
 		if err != nil {
 			return nil, err
 		}
-
-		for _, quota := range quotas {
-			allQuotaUsages = append(allQuotaUsages, quota)
-		}
+		allQuotaUsages = append(allQuotaUsages, quotas...)
 	}
 
 	return allQuotaUsages, nil

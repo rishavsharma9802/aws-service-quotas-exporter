@@ -1,0 +1,734 @@
+
+
+# Static variables
+deploymentType: AWS
+DEPLOYMENT_AWS: AWS
+DEPLOYMENT_ON_PREM: ON_PREMISE
+httpScheme: "https"
+
+sts_regional_endpoint: "true"
+aws_account_id: 101000260731
+disable_irsa_annotation: false
+
+features:
+  grafana: true
+  https: true
+  kubelet: true
+  prometheusRule: false
+  timescaledb: false
+
+dmp:
+  dockerVirtualRepo: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+  dockerRegistry: dmp-docker-development.pub-repo.prod.us-west-2.aws.fico.com
+  dnsZone: dev.ddm.usw2.ficoanalyticcloud.com
+  imagePullSecrets:
+  - name: dmp-docker-secret
+  registryKey: eyJhdXRocyI6eyJkbXAtZG9ja2VyLWRldmVsb3BtZW50LnJlcG8ucHJvZC51cy13ZXN0LTIuYXdzLmZpY28uY29tIjp7InVzZXJuYW1lIjoiZG1wX2pmcm9nX3N2YyIsInBhc3N3b3JkIjoiQUtDcDhuemc4S0RFZjNWQ0hEWGdaMmRLblZWb3ZpZFB2SzJXVTFmQ0RlbVVBZzNuOER5YWFyUERQOHIxVUtnTVBYaUEyNmlHSiIsImVtYWlsIjoiZG1wYWRtaW5AZmljby5jb20iLCJhdXRoIjoiWkcxd1gycG1jbTluWDNOMll6cEJTME53T0c1Nlp6aExSRVZtTTFaRFNFUllaMW95WkV0dVZsWnZkbWxrVUhaTE1sZFZNV1pEUkdWdFZVRm5NMjQ0UkhsaFlYSlFSRkE0Y2pGVlMyZE5VRmhwUVRJMmFVZEsifSwiZmljby1weXRob24tZGV2LnJlcG8ucHJvZC51cy13ZXN0LTIuYXdzLmZpY28uY29tIjp7InVzZXJuYW1lIjoiZG1wX2pmcm9nX3N2YyIsInBhc3N3b3JkIjoiQUtDcDhuemc4S0RFZjNWQ0hEWGdaMmRLblZWb3ZpZFB2SzJXVTFmQ0RlbVVBZzNuOER5YWFyUERQOHIxVUtnTVBYaUEyNmlHSiIsImVtYWlsIjoiZG1wYWRtaW5AZmljby5jb20iLCJhdXRoIjoiWkcxd1gycG1jbTluWDNOMll6cEJTME53T0c1Nlp6aExSRVZtTTFaRFNFUllaMW95WkV0dVZsWnZkbWxrVUhaTE1sZFZNV1pEUkdWdFZVRm5NMjQ0UkhsaFlYSlFSRkE0Y2pGVlMyZE5VRmhwUVRJMmFVZEsifSwiZG1wLXZpcnR1YWwtcHVibGljLXJlcG8ucmVwby5wcm9kLnVzLXdlc3QtMi5hd3MuZmljby5jb20iOnsidXNlcm5hbWUiOiJkbXBfamZyb2dfc3ZjIiwicGFzc3dvcmQiOiJBS0NwOG56ZzhLREVmM1ZDSERYZ1oyZEtuVlZvdmlkUHZLMldVMWZDRGVtVUFnM244RHlhYXJQRFA4cjFVS2dNUFhpQTI2aUdKIiwiZW1haWwiOiJkbXBhZG1pbkBmaWNvLmNvbSIsImF1dGgiOiJaRzF3WDJwbWNtOW5YM04yWXpwQlMwTndPRzU2WnpoTFJFVm1NMVpEU0VSWVoxb3laRXR1VmxadmRtbGtVSFpMTWxkVk1XWkRSR1Z0VlVGbk0yNDRSSGxoWVhKUVJGQTRjakZWUzJkTlVGaHBRVEkyYVVkSyJ9LCJkbXAtZG9ja2VyLWRldmVsb3BtZW50LnB1Yi1yZXBvLnByb2QudXMtd2VzdC0yLmF3cy5maWNvLmNvbSI6eyJ1c2VybmFtZSI6ImRtcF9qZnJvZ19zdmMiLCJwYXNzd29yZCI6IkFLQ3A4bnpnOEtERWYzVkNIRFhnWjJkS25WVm92aWRQdksyV1UxZkNEZW1VQWczbjhEeWFhclBEUDhyMVVLZ01QWGlBMjZpR0oiLCJlbWFpbCI6ImRtcGFkbWluQGZpY28uY29tIiwiYXV0aCI6IlpHMXdYMnBtY205blgzTjJZenBCUzBOd09HNTZaemhMUkVWbU0xWkRTRVJZWjFveVpFdHVWbFp2ZG1sa1VIWkxNbGRWTVdaRFJHVnRWVUZuTTI0NFJIbGhZWEpRUkZBNGNqRlZTMmROVUZocFFUSTJhVWRLIn0sImZpY28tcHl0aG9uLWRldi5wdWItcmVwby5wcm9kLnVzLXdlc3QtMi5hd3MuZmljby5jb20iOnsidXNlcm5hbWUiOiJkbXBfamZyb2dfc3ZjIiwicGFzc3dvcmQiOiJBS0NwOG56ZzhLREVmM1ZDSERYZ1oyZEtuVlZvdmlkUHZLMldVMWZDRGVtVUFnM244RHlhYXJQRFA4cjFVS2dNUFhpQTI2aUdKIiwiZW1haWwiOiJkbXBhZG1pbkBmaWNvLmNvbSIsImF1dGgiOiJaRzF3WDJwbWNtOW5YM04yWXpwQlMwTndPRzU2WnpoTFJFVm1NMVpEU0VSWVoxb3laRXR1VmxadmRtbGtVSFpMTWxkVk1XWkRSR1Z0VlVGbk0yNDRSSGxoWVhKUVJGQTRjakZWUzJkTlVGaHBRVEkyYVVkSyJ9LCJkbXAtdmlydHVhbC1wdWJsaWMtcmVwby5wdWItcmVwby5wcm9kLnVzLXdlc3QtMi5hd3MuZmljby5jb20iOnsidXNlcm5hbWUiOiJkbXBfamZyb2dfc3ZjIiwicGFzc3dvcmQiOiJBS0NwOG56ZzhLREVmM1ZDSERYZ1oyZEtuVlZvdmlkUHZLMldVMWZDRGVtVUFnM244RHlhYXJQRFA4cjFVS2dNUFhpQTI2aUdKIiwiZW1haWwiOiJkbXBhZG1pbkBmaWNvLmNvbSIsImF1dGgiOiJaRzF3WDJwbWNtOW5YM04yWXpwQlMwTndPRzU2WnpoTFJFVm1NMVpEU0VSWVoxb3laRXR1VmxadmRtbGtVSFpMTWxkVk1XWkRSR1Z0VlVGbk0yNDRSSGxoWVhKUVJGQTRjakZWUzJkTlVGaHBRVEkyYVVkSyJ9fX0K
+  managerSubdomain: console-ddm-plor-2517
+  iamSubdomain: iam-svc-ddm-plor-2517
+  openamURL: https://iam-svc-ddm-plor-2517.dev.ddm.usw2.ficoanalyticcloud.com/openam
+  openamOAuthURL: https://iam-svc-ddm-plor-2517.dev.ddm.usw2.ficoanalyticcloud.com/openam/oauth2
+  clientId: 'DMP_Monitoring'
+  clientSecret: 'p0:Wjpr+gf6ldIo3ti7IaoARA==:2umilEKusL8=:+3vYJcHPbZFwwMCBBHVHog=='
+  DMP_SERVICE_PROVIDER_DATABASE_DRIVER: 'org.mariadb.jdbc.Driver'
+  DMP_SERVICE_PROVIDER_DATABASE_URL: 'jdbc:mariadb://ods-db-ddm-plor-2517.dev.ddm.usw2.ficoanalyticcloud.com:3306/SERVICEDB?useSSL=false&useBatchMultiSend=false&usePipelineAuth=false'
+  DMP_SERVICE_PROVIDER_DATABASE_USERNAME: 'T1_DMP_SERVICE_O'
+  DMP_SERVICE_PROVIDER_DATABASE_PASSWORD: 'p0:6vK/AxCjqgy8KiEtpJREXw==:EPQirspxfLE=:AkZPNuwlGKdLdPqJulS5dQ=='
+  ENABLE_GRAFANA_VIEW_ACCESS_FOR_ALL: true
+
+  # Reuse superAdminClientID / superAdminClientSecret
+  superAdminClientId: 'DMP_Component1'
+  superAdminClientSecret: 'p0:7NWrrDe+kqj9ZHnyEi0MpQ==:u3hQ9Q+UIxM=:rmsaYJbyU7Qct5jne3kgqA=='
+  grafanaSubdomain: grafana-ddm-plor-2517
+  prometheusSubdomain: prometheus-ddm-plor-2517
+
+
+iframeProxy:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 200Mi
+  image:
+    tag: 3.28.0_487e10ef99_2024-06-02_030516
+
+securityProxy:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 200Mi
+  image:
+    tag: 8.16.0_733857d773_2024-12-18_082257
+
+prometheus:
+  storage: 80Gi
+  replicas: "2"
+  storageClassName: "ssd"
+  resources:
+    requests:
+      cpu: "1"
+      memory: "8Gi"
+    limits:
+      cpu: "2"
+      memory: "32Gi"
+  
+
+grafana:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  image:
+    repository: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com/grafana/grafana
+  database:
+    host: ods-db-ddm-plor-2517.dev.ddm.usw2.ficoanalyticcloud.com:3306
+    schema: GRAFANA
+    ssl: false
+    username: dbadmin
+    password: 9#o0IHVy
+  superAdminusername: "admin"
+  superAdminpassword: admind4c87fd8va2
+  grafanaAdminPassword: cl0ud+rain
+  tenantAdminPassword: cl0ud+rain
+  grafanaViewerPassword: QZkC7BMgSW
+  extraAllowedTSDBQueryDatasources: cloudwatch
+  podAnnotations:
+    iamRole: ddm-plor-2517-prometheusgrafanaroleiamrole
+    iamRoleArn: arn:aws:iam::101000260731:role/ddm-plor-2517-prometheusgrafanaroleiamrole
+
+grafanaUtil:
+  image:
+    tag: 3.32.0_26b22a8d9b_2024-06-24_050428
+
+monitoringUtil:
+  image:
+    tag: 3.32.0_26b22a8d9b_2024-06-24_050428
+
+    
+## Configuration for kube-prometheus-stack subchart
+## See more default values for kube-prometheus-stack, https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
+kube-prometheus-stack:
+  enabled: true
+
+  logLevel: info
+  nameOverride: "prometheus-operator"
+
+  defaultRules:
+    create: false
+
+  prometheus-node-exporter:
+    prometheus:
+      monitor:
+        enabled: true
+        metricRelabelings:
+          - action: keep
+            sourceLabels: [ __name__ ]
+            regex: "scrape_duration_seconds|up"
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+              - key: eks.amazonaws.com/compute-type
+                operator: NotIn
+                values:
+                  - fargate
+    image:
+      registry: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+      repository: prometheus/node-exporter
+    imagePullSecrets:
+      - name: dmp-docker-secret
+    
+    nodeSelector:
+      app: dummy
+  global:
+    imagePullSecrets:
+      - name: dmp-docker-secret
+
+  
+  prometheusOperator:
+    image:
+      registry: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+      repository: prometheus-operator/prometheus-operator
+    prometheusConfigReloader:
+      image:
+        registry: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+        repository: prometheus-operator/prometheus-config-reloader
+    thanosImage:
+        registry: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+        repository: thanos/thanos
+    kubeletService:
+      enabled: true # If true, the operator will create and maintain a service for scraping kubelets
+      namespace: dmp-monitoring # Namespace to deploy kubelet service
+    admissionWebhooks:
+      patch:
+        image:
+          registry: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+          repository: ingress-nginx/kube-webhook-certgen
+  
+  prometheus:
+    enabled: true
+    service:
+      port: 9090
+      targetPort: 9090
+      reloaderWebPort: 8181
+      additionalPorts:
+        - name: proxy
+          port: 8080
+          targetPort: 8082
+        - name: iframe
+          port: 8081
+          targetPort: 8081
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1
+    serviceAccount:
+      create: true
+      name: ""
+      annotations:
+        eks.amazonaws.com/sts-regional-endpoints: 'true'
+      
+    prometheusSpec:
+      logLevel: info
+      image:
+        registry: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+        repository: prometheus/prometheus
+      disableCompaction: true
+      enableAdminAPI: true
+      ruleSelectorNilUsesHelmValues: false
+      serviceMonitorSelectorNilUsesHelmValues: false
+      scrapeInterval: "1m"
+      evaluationInterval: "1m"
+      nodeSelector:
+        dedicated: monitoring
+      tolerations:
+      - effect: NoSchedule
+        key: dedicated
+        operator: Equal
+        value: monitoring
+      resources:
+        requests:
+          cpu: "1"
+          memory: "8Gi"
+        limits:
+          cpu: "2"
+          memory: "32Gi"
+      storageSpec:
+        volumeClaimTemplate:
+          metadata:
+            name: prometheus-db
+          spec:
+            accessModes: ["ReadWriteOnce"]
+            resources:
+              requests:
+                storage: 80Gi
+            storageClassName: "ssd"
+      volumesMounts:
+        - name: prometheus-prometheus-db
+          mountPath: /prometheus
+  
+      replicaExternalLabelName: "__replica__"
+      prometheusExternalLabelName: "cluster"
+      serviceMonitorNamespaceSelector:
+        matchLabels:
+          name: dmp-monitoring
+      retention: 120h
+      replicas: "2"
+      podMetadata:
+        annotations:
+          cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
+      containers:
+        - name: iframe-app
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 185
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+          image: "dmp-docker-development.pub-repo.prod.us-west-2.aws.fico.com/fico/dmp/svc/iframe-application:3.28.0_487e10ef99_2024-06-02_030516"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 200Mi
+          ports:
+            - containerPort: 8081
+              name: iframe
+          envFrom:
+            - configMapRef:
+                name: dmp-monitoring-dms-config
+          env:
+            - name: DMP_AUTHENTICATION_ONLY_ENDPOINTS
+              value: "GET:/.*"
+            - name: SECURITY_SESSION_CHECK_URL
+              value: "https://prometheus-ddm-plor-2517.dev.ddm.usw2.ficoanalyticcloud.com"
+            - name: IFRAME_URL
+              value: "https://prometheus-ddm-plor-2517-original.dev.ddm.usw2.ficoanalyticcloud.com"
+            - name: DMP_NOT_SECURED_ENDPOINTS
+              value: "GET:/-/healthy,GET:/-/ready"
+        - name: security-proxy
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 185
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+          image: "dmp-docker-development.pub-repo.prod.us-west-2.aws.fico.com/fico/dmp/security/proxy:8.16.0_733857d773_2024-12-18_082257"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 200Mi
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: dmp-monitoring-dms-config
+          env:
+            - name: DMP_TOKEN_VALIDATOR_CLASS_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: dmp-monitoring-dms-config
+                  key: ORIGINAL_DMP_TOKEN_VALIDATOR_CLASS_NAME
+            - name: PROXY_CONFIG_TARGET_URI
+              value: http://localhost:9090
+            - name: ALLOW_RESTIRCTIONS
+              value: "prometheus_admin:true"
+            - name: DMP_NOT_SECURED_ENDPOINTS
+              value: "GET:/-/healthy,GET:/-/ready"
+            - name: CATALINA_OPTS
+              value: "-Djava.security.egd=file:/dev/./urandom -DHTTP_PORT=8082"
+  
+  grafana:
+    podAnnotations:
+      iam.amazonaws.com/role: ddm-plor-2517-prometheusgrafanaroleiamrole
+    replicas: 2
+    testFramework:
+      enabled: false
+    enabled: true
+    image:
+      repository: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com/grafana/grafana
+      tag: 
+      pullSecrets:
+          - dmp-docker-secret
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/sts-regional-endpoints: 'true'
+        eks.amazonaws.com/role-arn: arn:aws:iam::101000260731:role/ddm-plor-2517-prometheusgrafanaroleiamrole
+    service:
+      portName: http
+      port: 3000
+      targetPort: 3000
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+    extraExposePorts:
+      - name: proxy
+        port: 8080
+        targetPort: 8080
+      - name: iframe
+        port: 8081
+        targetPort: 8081
+    plugins:
+      - grafana-piechart-panel
+    env:
+      GF_AUTH_BASIC_ENABLED: "true"
+      GF_AUTH_PROXY_ENABLED: "true"
+      GF_AUTH_PROXY_HEADER_NAME: X-WEBAUTH-USER
+      GF_AUTH_PROXY_HEADER_PROPERTY: username
+      GF_AUTH_PROXY_AUTO_SIGN_UP: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_DISABLE_SIGNOUT_MENU: "true"
+      GF_SECURITY_ADMIN_USER: $__file{/etc/secrets/grafana/superAdminusername}
+      GF_SECURITY_ADMIN_PASSWORD: $__file{/etc/secrets/grafana/superAdminpassword}
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_USERS_AUTO_ASSIGN_ORG: "false"
+      GF_USERS_ALLOW_ORG_CREAT: "true"
+      GF_DATABASE_TYPE: mysql
+      GF_DATABASE_HOST: $__file{/etc/secrets/grafana/gf_database_host}
+      GF_DATABASE_NAME: $__file{/etc/secrets/grafana/gf_database_schema}
+      GF_DATABASE_SSL_MODE: $__file{/etc/secrets/grafana/gf_database_ssl}
+      GF_DATABASE_USER: $__file{/etc/secrets/grafana/gf_database_username}
+      GF_DATABASE_PASSWORD: $__file{/etc/secrets/grafana/gf_database_password}
+    extraInitContainers:
+      - name: grafana-init-job
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 2000
+        image: "dmp-docker-development.pub-repo.prod.us-west-2.aws.fico.com/fico/dmp/monitoring/grafana-utils:3.32.0_26b22a8d9b_2024-06-24_050428"
+        command: ["/bin/sh","-c", "cp -r /opt/grafana/ /opt/monitoring"]
+        volumeMounts:
+          - name: grafana-init-job-volume
+            mountPath: /opt/monitoring/grafana
+    extraContainers: |
+      - name: iframe-app
+        image: "dmp-docker-development.pub-repo.prod.us-west-2.aws.fico.com/fico/dmp/svc/iframe-application:3.28.0_487e10ef99_2024-06-02_030516"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 185
+          runAsGroup: 0
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 100m
+            memory: 200Mi
+        ports:
+          - containerPort: 8081
+            name: iframe
+        envFrom:
+          - configMapRef:
+              name: dmp-monitoring-dms-config
+        env:
+          - name: DMP_AUTHENTICATION_ONLY_ENDPOINTS
+            value: "GET:/.*"
+          - name: SECURITY_SESSION_CHECK_URL
+            value: "https://grafana-ddm-plor-2517.dev.ddm.usw2.ficoanalyticcloud.com"
+          - name: IFRAME_URL
+            value: "https://grafana-ddm-plor-2517-original.dev.ddm.usw2.ficoanalyticcloud.com"
+      - name: security-proxy
+        image: "dmp-docker-development.pub-repo.prod.us-west-2.aws.fico.com/fico/dmp/security/proxy:8.16.0_733857d773_2024-12-18_082257"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 185
+          runAsGroup: 0
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 100m
+            memory: 200Mi
+        ports:
+          - containerPort: 8080
+        envFrom:
+          - configMapRef:
+              name: dmp-monitoring-dms-config
+        env:
+          - name: PROXY_CONFIG_ENABLE_TABLEAU
+            value: "false"
+          - name: PROXY_CONFIG_ENABLE_FILTER
+            value: "true"
+          - name: PROXY_CONFIG_FILTER_CLASS_NAME
+            value: com.fico.dmp.security.proxy.GrafanaFilter
+          - name: DMP_TOKEN_VALIDATOR_CLASS_NAME
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: ORIGINAL_DMP_TOKEN_VALIDATOR_CLASS_NAME
+          - name: DMP_SERVICE_PROVIDER_DATABASE_URL
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_SERVICE_PROVIDER_DATABASE_URL
+          - name: DMP_SERVICE_PROVIDER_DATABASE_PASSWORD
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_SERVICE_PROVIDER_DATABASE_PASSWORD
+          - name: DMP_SERVICE_PROVIDER_DATABASE_USERNAME
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_SERVICE_PROVIDER_DATABASE_USERNAME
+  
+          # Environment variables needed for encrypted/decrypted passwords
+          - name: DMP_CRYPTO_ALGORITHM
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_CRYPTO_ALGORITHM
+          - name: DMP_CRYPTO_CIPHERALGORITHM
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_CRYPTO_CIPHERALGORITHM
+          - name: DMP_CRYPTO_KEYALGORITHM
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_CRYPTO_KEYALGORITHM
+          - name: DMP_CRYPTO_KEYSIZE
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_CRYPTO_KEYSIZE
+          - name: DMP_CRYPTO_KEYSTRENGTH
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_CRYPTO_KEYSTRENGTH
+          - name: DMP_CRYPTO_PHRASE
+            valueFrom:
+              configMapKeyRef:
+                name: dmp-monitoring-dms-config
+                key: DMP_CRYPTO_PHRASE
+  
+          - name: PROXY_CONFIG_TARGET_URI
+            value: http://localhost:3000
+          - name: ENABLE_GRAFANA_VIEW_ACCESS_FOR_ALL
+            value: "true"
+          - name: ALLOW_RESTIRCTIONS
+            value: ""
+          - name: MONITORING_PROXY_GRAFANA_ADMIN_GROUP
+            value: "grafana_admin:true"
+          - name: MONITORING_PROXY_GRAFANA_ADMIN_USER_NAME
+            value: grafana_admin
+          - name: MONITORING_PROXY_TENANT_ADMIN_USER_NAME
+            value: tenant_admin
+          - name: MONITORING_PROXY_GRAFANA_VIEWER_USER_NAME
+            value: grafana_viewer
+          - name: GRAFANA_STATEMENTS_PATH
+            value: /opt/monitoring/grafana/external-config/dmp-statements.json
+          - name: EXTRA_ALLOWED_TSDB_QUERY_DATASOURCES
+            value: 
+          - name: SUPER_ADMIN_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: grafana-secret
+                key: superAdminusername
+          - name: SUPER_ADMIN_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: grafana-secret
+                key: superAdminpassword
+          - name: GRAFANA_ADMIN_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: grafana-secret
+                key: grafanaAdminPassword
+          - name: TENANT_ADMIN_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: grafana-secret
+                key: tenantAdminPassword
+          - name: GRAFANA_VIEWER_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: grafana-secret
+                key: grafanaViewerPassword
+        lifecycle:
+          postStart:
+            exec:
+              command:
+                - "/bin/sh"
+                - "-c"
+                - "/opt/monitoring/grafana/grafana-init.sh"
+        volumeMounts:
+        - name: grafana-init-job-volume
+          mountPath: /opt/monitoring/grafana
+        - name: config-statement-volume
+          mountPath: /opt/monitoring/grafana/external-config/dmp-statements.json
+          subPath: dmp-statements.json
+          readOnly: true
+        - name: monitoring-config
+          mountPath: /opt/security-proxy/config
+          readOnly: true
+    extraEmptyDirMounts:
+      - name: grafana-init-job-volume
+        mountPath: /opt/monitoring/grafana
+    extraConfigmapMounts:
+      - name: config-statement-volume
+        configMap: grafana-statements
+        mountPath: /opt/monitoring/grafana/external-config
+        subPath: grafana-external-config
+        readOnly: true
+      - name: monitoring-config
+        configMap: dmp-monitoring-dms-config
+        mountPath: /opt/monitoring/grafana/monitoring-config
+        subPath: ""
+        readOnly: true
+    extraSecretMounts:
+      - name: grafana-secret-volume
+        secretName: grafana-secret
+        defaultMode: 0440 #0440 prevents the anonymous account from reading uploaded files.
+        mountPath: /etc/secrets/grafana
+        readOnly: true
+    sidecar:
+      image:
+        repository: kiwigrid/k8s-sidecar
+
+  kube-state-metrics:
+    image:
+      registry: dmp-virtual-public-repo.pub-repo.prod.us-west-2.aws.fico.com
+      repository: kube-state-metrics/kube-state-metrics
+    imagePullSecrets:
+      - name: dmp-docker-secret
+    metricAllowlist:
+      - kube_node_spec_unschedulable
+      - kube_node_status_allocatable
+      - kube_node_status_capacity
+      - kube_node_status_condition
+      - kube_pod_container_info
+      - kube_pod_container_resource_requests
+      - kube_pod_container_resource_limits
+      - kube_pod_container_status_restarts_total
+      - kube_pod_container_status
+      - kube_pod_status_phase
+      - kube_pod_info
+      - kube_pod_labels
+      - scrape_duration_seconds
+      - kube_job_status_failed
+      - kube_persistentvolumeclaim_labels
+    metricLabelsAllowlist:
+      - "persistentvolumeclaims=[com.fico.dmp/tenantId,com.fico.dmp/appdSegmentProduct,com.fico.dmp/solutionId,com.fico.dmp/appdService,app.kubernetes.io/name,com.fico.dmp/awsRegion,com.fico.dmp/appdLifecycle,com.fico.dmp/env]"
+      - "pods=[*]"
+    prometheus:
+      monitor:
+        enabled: true
+        metricRelabelings:        
+        # Replace <prefix>_com_fico.xxx with com_fico_xxx
+        - action: labelmap
+          regex: "label_(com_fico_.*)"
+        - action: labeldrop
+          regex: "label_com_fico_.*"
+        - action: labelmap
+          regex: "com_fico_dmp_tenantId"
+          replacement: "com_fico_dmp_tenant_id"
+        - action: labeldrop
+          regex: com_fico_meter_.*
+    
+  nodeExporter:
+    enabled: false
+    serviceMonitor:
+      metricRelabelings:
+        - action: keep
+          sourceLabels: [ __name__ ]
+          regex: "scrape_duration_seconds|up"
+
+  kubernetesServiceMonitors:
+    enabled: true
+
+  kubeApiServer:
+    enabled: true
+    serviceMonitor:
+      metricRelabelings:
+        
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: ".*istio.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "apiserver_.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "storage_operation.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_tasks_state.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "kubelet_runtime_operations.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_memory_failures.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "node_nfs.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "node_cpu_.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "node_scrape_.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_network_.*_packets.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_network_.*_bytes.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "rest_client_.*"
+
+  kubeProxy:
+    enabled: false
+    serviceMonitor:
+      metricRelabelings:
+        
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: ".*istio.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "apiserver_.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "storage_operation.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_tasks_state.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "kubelet_runtime_operations.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_memory_failures.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "node_nfs.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "node_cpu_.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "node_scrape_.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_network_.*_packets.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "container_network_.*_bytes.*"
+        - action: drop
+          sourceLabels: [ __name__ ]
+          regex: "rest_client_.*"
+
+  kubeStateMetrics:
+    serviceMonitor:
+      metricRelabelings:        
+        # Replace <prefix>_com_fico.xxx with com_fico_xxx
+        - action: labelmap
+          regex: "label_(com_fico_.*)"
+        - action: labeldrop
+          regex: "label_com_fico_.*"
+        - action: labelmap
+          regex: "com_fico_dmp_tenantId"
+          replacement: "com_fico_dmp_tenant_id"
+        - action: labeldrop
+          regex: com_fico_meter_.*
+
+  kubelet:
+    enabled: true
+    serviceMonitor:
+      interval: 30s
+      cAdvisor: true
+      probes: false
+      resource: false
+      metricRelabelings:
+        
+        - action: keep
+          sourceLabels: [ __name__ ]
+          regex: "container_cpu_usage_seconds_total|container_fs_limit_bytes|container_fs_usage_bytes|container_memory_usage_bytes|container_memory_working_set_bytes|container_spec_cpu_period|container_spec_cpu_quota|container_spec_memory_limit_bytes|kubelet_volume_stats_available_bytes|kubelet_volume_stats_capacity_bytes|machine_cpu_cores|machine_memory_bytes|scrape_duration_seconds|up|kubelet_volume_stats_used_bytes"
+        
+        # Replace <prefix>_com_fico.xxx with com_fico_xxx
+        - action: labelmap
+          regex: "label_(com_fico_.*)"
+        - action: labeldrop
+          regex: "label_com_fico_.*"
+        - action: labelmap
+          regex: "com_fico_dmp_tenantId"
+          replacement: "com_fico_dmp_tenant_id"
+        - action: labeldrop
+          regex: com_fico_meter_.*
+      cAdvisorMetricRelabelings:
+        
+        - action: keep
+          sourceLabels: [ __name__ ]
+          regex: "container_cpu_usage_seconds_total|container_fs_limit_bytes|container_fs_usage_bytes|container_memory_usage_bytes|container_memory_working_set_bytes|container_spec_cpu_period|container_spec_cpu_quota|container_spec_memory_limit_bytes|kubelet_volume_stats_available_bytes|kubelet_volume_stats_capacity_bytes|machine_cpu_cores|machine_memory_bytes|scrape_duration_seconds|up|kubelet_volume_stats_used_bytes"
+        
+        # Replace <prefix>_com_fico.xxx with com_fico_xxx
+        - action: labelmap
+          regex: "label_(com_fico_.*)"
+        - action: labeldrop
+          regex: "label_com_fico_.*"
+        - action: labelmap
+          regex: "com_fico_dmp_tenantId"
+          replacement: "com_fico_dmp_tenant_id"
+        - action: labeldrop
+          regex: com_fico_meter_.*
+    namespace: dmp-monitoring
+

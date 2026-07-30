@@ -39,4 +39,5 @@ func main() {
 	})
 
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", opts.Port), nil))
+
 }

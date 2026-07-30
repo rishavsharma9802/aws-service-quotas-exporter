@@ -1,0 +1,2 @@
+--query 'Stacks[?Tags[?Key=='environmentName' && Value=='ddm-devops'] && Tags[?Key=='OwnerId' && Value=='dmpadmin_at_fico.com'] ].StackName[]' \
+    --region ap-south-1 --output text | tr '\t' '\n'
